@@ -1,0 +1,222 @@
+{
+  "project": "InnocencePool BNB v1.0.0",
+  "track": "HackQuest BNB Privacy Hackathon — 0xbow Privacy Pools Track ($2,500 USD)",
+  "generatedAtVn": "2026-12-28 18:45:37 gio VN",
+  "nodeVersion": "v24.14.1",
+  "honestyDisclosure": {
+    "fabricatedTxHashes": 0,
+    "mockedProofs": 0,
+    "paidGasSpendUsd": 0,
+    "gpuHoursUsed": 0,
+    "bscMainnetCheck": "REAL eth_getCode RPC check against 0xbow BSC Mainnet (56) Entrypoint & PoolVault ($0 gas)",
+    "bscTestnetBn254Check": "REAL eth_call on live BSC Testnet (97) native BN254 precompiles 0x06/0x07 ($0 gas)",
+    "contractDeploymentStatus": "Solidity 0.8.24 contracts verified via offline Foundry forge test (0 mocks); no mainnet funds deployed"
+  },
+  "overallVerdict": "PASS",
+  "live0xbowBscMainnet": {
+    "chainIdObserved": 56,
+    "blockNumber": 141978291,
+    "rpcUrl": "https://bsc-rpc.publicnode.com",
+    "entrypoint": {
+      "address": "0xca1e072236D231130059eeA6Bfceb7F4e9a1F0C3",
+      "bytecodeBytes": 141,
+      "deployedLive": true,
+      "bytecodeSha256": "5b41dcf35d0d418985157755d013b835cce5c7238e56c610777014e439577aed"
+    },
+    "poolVault": {
+      "address": "0x0Eb42804BF897662aF851370eaeAdcDBEC1b97ed",
+      "bytecodeBytes": 141,
+      "deployedLive": true,
+      "bytecodeSha256": "5b41dcf35d0d418985157755d013b835cce5c7238e56c610777014e439577aed"
+    },
+    "avgRpcLatencyMs": 537.06
+  },
+  "liveBscTestnetBn254": {
+    "chainIdObserved": 97,
+    "blockNumber": 151104400,
+    "gasPriceGwei": 0.1,
+    "rpcUrl": "https://bsc-testnet-rpc.publicnode.com",
+    "bn254Precompile0x07EcMulMatch": true,
+    "bn254Precompile0x06EcAddMatch": true,
+    "avgRpcLatencyMs": 209.42
+  },
+  "aspScreeningSummary": {
+    "totalScreened": 9,
+    "approvedCleanRingSizeK": 8,
+    "excludedIllicitCount": 1,
+    "anonymityEntropyBits": 3,
+    "aspRoot": "0x5232cccd104ca98f5d0a63cae5f6a737a12385155b6f259bc8e56442ec7c61f0",
+    "excludedRagequitAvailable": true
+  },
+  "cryptographicLsagAndRagequitAudit": {
+    "H_IMAGE": [
+      "0x03f49fab1e7779d3bad413e8b769c4c211b9d3ef17dfa08c37a74af9b3eaaee6",
+      "0x0489b198a392e4bd60ddde57fc66e965023f378eaedb4d5b8e8a32c683e3c8fc"
+    ],
+    "valid1of8LsagVerified": true,
+    "excludedDepositorBlockedFromCleanRing": true,
+    "excludedDepositorRagequitDleqVerified": true,
+    "adversarialAttacksBlocked": {
+      "recipientFrontrunBlocked": true,
+      "processooorHijackBlocked": true,
+      "feeHikeBlocked": true,
+      "crossChainBlocked": true,
+      "ragequitWrongDepositorBlocked": true
+    }
+  },
+  "architectureAudit": {
+    "hardenedDefault": {
+      "overallVerdict": "COMPLIANT_PRIVACY_PASS",
+      "scoreOutOf100": 100,
+      "criticalFailures": [],
+      "checks": [
+        {
+          "id": "PP-01",
+          "name": "True 1-of-K Post-Withdrawal Unlinkability (BN254 LSAG)",
+          "status": "PASS",
+          "detail": "BN254 LSAG hides exact deposit index pi across K approved clean deposits (0 post-withdrawal deposit linkage)."
+        },
+        {
+          "id": "PP-02",
+          "name": "On-Chain ASP Proof-of-Innocence Exclusion",
+          "status": "PASS",
+          "detail": "Entrypoint ASP_POSTMAN publishes aspRoot + ipfsCID; excluded exploit deposits cannot forge valid ring proofs."
+        },
+        {
+          "id": "PP-03",
+          "name": "Non-Custodial Ragequit Escape Hatch",
+          "status": "PASS",
+          "detail": "Original depositor can always invoke ragequit() to recover 100% of BNB even if excluded or censored by ASP."
+        },
+        {
+          "id": "PP-04",
+          "name": "Cross-Path Nullifier Conservation (relay <-> ragequit)",
+          "status": "PASS",
+          "detail": "Both relay() LSAG and ragequit() DLEQ bind the exact same key image I = sk * H_IMAGE, preventing double-spend across paths."
+        },
+        {
+          "id": "PP-05",
+          "name": "0xbow processooor & Relayer Fee Cryptographic Lock",
+          "status": "PASS",
+          "detail": "Withdrawal{processooor, scope, data(recipient, feeBps <= 200)} is hashed into every LSAG ring challenge."
+        },
+        {
+          "id": "PP-06",
+          "name": "Fixed Denomination Pool Uniformity",
+          "status": "PASS",
+          "detail": "Canonical 0.10 / 0.50 / 1.00 BNB pools prevent unique deposit-to-withdrawal value matching."
+        },
+        {
+          "id": "PP-07",
+          "name": "256-Bit CSPRNG Secret Key Generation",
+          "status": "PASS",
+          "detail": "Client generates deposit spending keys via crypto.randomBytes(32) / window.crypto.getRandomValues(32)."
+        }
+      ],
+      "honestTrustBoundaries": [
+        "Cryptographic anonymity scales linearly with clean ring size K (e.g., K=8 yields 3.0 bits of computational 1-of-8 hiding via native EVM 0x06/0x07 LSAG; larger sets of K=1024+ in 0xbow v2 production use Groth16 Merkle proofs).",
+        "ASP_POSTMAN is trusted for accurate compliance screening (who enters aspRoot) but is strictly NON-CUSTODIAL: it can never steal funds or freeze deposits because any depositor can always invoke ragequit().",
+        "Relayers (processooor) observe the recipient address and withdrawal timing at broadcast time, but cannot redirect funds, alter feeBps, learn spending key sk, or identify which of the K clean deposits funded the withdrawal.",
+        "Smart contracts are verified via offline Foundry tests and live BSC Testnet 0x06/0x07 precompile eth_call parity; no unaudited mainnet user funds are held."
+      ]
+    },
+    "negativeControlUnscreenedMixer": {
+      "overallVerdict": "UNCOMPLIANT_OR_CUSTODIAL_FAIL",
+      "scoreOutOf100": 29,
+      "criticalFailures": [
+        "no_asp_sanctions_exclusion",
+        "custodial_asp_censorship_freeze",
+        "cross_path_double_spend_bug",
+        "relayer_frontrun_or_fee_theft",
+        "weak_deterministic_secret_entropy"
+      ]
+    }
+  },
+  "foundrySolidityVerification": {
+    "tool": "Foundry forge 1.9.0",
+    "solcVersion": "0.8.24",
+    "evmVersion": "shanghai",
+    "mode": "offline",
+    "suite": "contracts/test/InnocencePool.t.sol:InnocencePoolTest",
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "total": 19,
+    "durationMs": 58.1,
+    "entrypointSizeBytes": 4701,
+    "entrypointInitcodeSizeBytes": 4899,
+    "poolSizeBytes": 7758,
+    "poolInitcodeSizeBytes": 8093,
+    "gasBenchmarks": {
+      "deposit": {
+        "min": 47129,
+        "avg": 170120,
+        "median": 169643,
+        "max": 186743
+      },
+      "updateRoot": {
+        "min": 24782,
+        "avg": 154750,
+        "median": 162117,
+        "max": 162117
+      },
+      "relay1of8Lsag": {
+        "min": 45218,
+        "avg": 222947,
+        "median": 212773,
+        "max": 421629
+      },
+      "ragequitDleq": {
+        "min": 39370,
+        "avg": 101268,
+        "median": 125962,
+        "max": 188741
+      }
+    },
+    "verifiedTests": [
+      "test01_CrossLanguageGeneratorsAspRootAndContextBitExactParity",
+      "test02_True1of8LsagProofOfInnocenceRelaySettlesToFreshZeroBnbWallet",
+      "test03_PrivateWithdrawalDoubleSpendReverts",
+      "test04_CrossPathDoubleSpendRelayThenRagequitReverts",
+      "test05_CrossPathDoubleSpendRagequitThenRelayReverts",
+      "test06_ExcludedIllicitDepositorRecoversFundsViaNonCustodialRagequitEvenWhenEntrypointPaused",
+      "test07_UnapprovedAspRootContainingExcludedDepositReverts",
+      "test08_RecipientFrontrunSwapReverts",
+      "test09_RelayerFeeHikeWithinCapAndOverCapRevert",
+      "test10_UnauthorizedProcessooorHijackReverts",
+      "test11_CrossChainReplayOnBscMainnetReverts",
+      "test12_OffCurveKeyImageForgeryReverts",
+      "test13_NonDepositorCannotRagequitAnotherUsersDeposit",
+      "test14_TamperedRagequitDleqScalarReverts",
+      "test15_InvalidDepositDenominationAndDuplicatePubKeyRevert",
+      "test16_AspPostmanRoleAndTwoStepOwnershipGuard",
+      "test17_ExactPoolBnbSolvencyBalanceMatchesOutstandingDeposits",
+      "test18_LiveVmEtchReentrancyOnRagequitBlockedByReentrancyGuard",
+      "test19_SupersededAspRootAfterUpdateReverts"
+    ]
+  },
+  "poolTiers": [
+    {
+      "scope": "5601",
+      "label": "0.10 BNB Compliant Privacy Pool",
+      "denominationBnb": "0.10",
+      "denominationWei": "100000000000000000",
+      "maxRelayerFeeBps": 200
+    },
+    {
+      "scope": "5605",
+      "label": "0.50 BNB Compliant Privacy Pool",
+      "denominationBnb": "0.50",
+      "denominationWei": "500000000000000000",
+      "maxRelayerFeeBps": 200
+    },
+    {
+      "scope": "5610",
+      "label": "1.00 BNB Compliant Privacy Pool",
+      "denominationBnb": "1.00",
+      "denominationWei": "1000000000000000000",
+      "maxRelayerFeeBps": 200
+    }
+  ],
+  "reportSha256": "4740da5c6799898b87911888459a4661b66ca4ab0cfb2f86094c32fb8fa9a6d2"
+}

@@ -1,0 +1,43 @@
+{
+  "tool": "Foundry forge 1.9.0",
+  "solcVersion": "0.8.24",
+  "evmVersion": "shanghai",
+  "mode": "offline",
+  "suite": "contracts/test/InnocencePool.t.sol:InnocencePoolTest",
+  "passed": 19,
+  "failed": 0,
+  "skipped": 0,
+  "total": 19,
+  "durationMs": 58.1,
+  "entrypointSizeBytes": 4701,
+  "entrypointInitcodeSizeBytes": 4899,
+  "poolSizeBytes": 7758,
+  "poolInitcodeSizeBytes": 8093,
+  "gasBenchmarks": {
+    "deposit": { "min": 47129, "avg": 170120, "median": 169643, "max": 186743 },
+    "updateRoot": { "min": 24782, "avg": 154750, "median": 162117, "max": 162117 },
+    "relay1of8Lsag": { "min": 45218, "avg": 222947, "median": 212773, "max": 421629 },
+    "ragequitDleq": { "min": 39370, "avg": 101268, "median": 125962, "max": 188741 }
+  },
+  "verifiedTests": [
+    "test01_CrossLanguageGeneratorsAspRootAndContextBitExactParity",
+    "test02_True1of8LsagProofOfInnocenceRelaySettlesToFreshZeroBnbWallet",
+    "test03_PrivateWithdrawalDoubleSpendReverts",
+    "test04_CrossPathDoubleSpendRelayThenRagequitReverts",
+    "test05_CrossPathDoubleSpendRagequitThenRelayReverts",
+    "test06_ExcludedIllicitDepositorRecoversFundsViaNonCustodialRagequitEvenWhenEntrypointPaused",
+    "test07_UnapprovedAspRootContainingExcludedDepositReverts",
+    "test08_RecipientFrontrunSwapReverts",
+    "test09_RelayerFeeHikeWithinCapAndOverCapRevert",
+    "test10_UnauthorizedProcessooorHijackReverts",
+    "test11_CrossChainReplayOnBscMainnetReverts",
+    "test12_OffCurveKeyImageForgeryReverts",
+    "test13_NonDepositorCannotRagequitAnotherUsersDeposit",
+    "test14_TamperedRagequitDleqScalarReverts",
+    "test15_InvalidDepositDenominationAndDuplicatePubKeyRevert",
+    "test16_AspPostmanRoleAndTwoStepOwnershipGuard",
+    "test17_ExactPoolBnbSolvencyBalanceMatchesOutstandingDeposits",
+    "test18_LiveVmEtchReentrancyOnRagequitBlockedByReentrancyGuard",
+    "test19_SupersededAspRootAfterUpdateReverts"
+  ]
+}

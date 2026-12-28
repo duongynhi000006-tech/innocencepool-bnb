@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
+  />
+  <title>InnocencePool BNB — 0xbow Compliant Privacy Pools on BNB Chain</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322d3ee'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%23080c14'%3EIP%3C/text%3E%3C/svg%3E" />
+  <meta
+    name="description"
+    content="0xbow Privacy Pools architecture on BNB Chain with True 1-of-K BN254 LSAG Proof-of-Innocence, ASP root screening, processooor relaying, and non-custodial ragequit."
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IP</div>
+        <div class="brand-copy">
+          <div class="brand-title">InnocencePool BNB</div>
+          <div class="brand-sub">0xbow Privacy Pools Track &middot; Compliant Proof-of-Innocence &middot; BNB Chain</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill status-cyan">0xbow BSC 56 Live Verified</span>
+        <span class="status-pill status-emerald">Non-Custodial Ragequit Always Open</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <section class="hero card">
+      <div class="hero-copy">
+        <div class="eyebrow">HACKQUEST BNB PRIVACY HACKATHON &middot; 0xBOW PRIVACY POOLS TRACK ($2,500 USD)</div>
+        <h1>Prove Your Funds Are Clean Without Revealing Which Deposit Is Yours.</h1>
+        <p class="hero-lead">
+          InnocencePool implements the 0xbow Privacy Pools architecture (<code>Entrypoint</code>,
+          <code>ASP_POSTMAN</code> <code>updateRoot(root, ipfsCID)</code>, <code>Withdrawal.processooor</code>,
+          and unstoppable non-custodial <code>ragequit()</code>) with real on-chain 1-of-K BN254 Linkable Ring
+          Signature (LSAG) Proofs-of-Innocence verified natively via EVM <code>0x06/0x07</code> precompiles.
+        </p>
+        <div class="hero-badges">
+          <span class="tag tag-cyan">True 1-of-8 Post-Withdrawal Unlinkability</span>
+          <span class="tag tag-emerald">ASP Sanctions Exclusion Enforced</span>
+          <span class="tag tag-indigo">Shared relay/ragequit Key Image</span>
+          <span class="tag tag-neutral">Native BN254 0x06 / 0x07</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" aria-label="Verified 0xbow Privacy Pools Telemetry">
+        <div class="kpi-card">
+          <div class="kpi-label">0xbow BSC Mainnet (56)</div>
+          <div id="kpi-oxbow" class="kpi-value">Loading...</div>
+          <div id="kpi-oxbow-sub" class="kpi-sub">Entrypoint &amp; PoolVault Live</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Automated Proofs Verified</div>
+          <div id="kpi-tests" class="kpi-value">29 / 29 PASS</div>
+          <div id="kpi-tests-sub" class="kpi-sub">10 TS Crypto + 19 Foundry Solc 0.8.24</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">BSC Testnet BN254 0x06/0x07</div>
+          <div id="kpi-bn254" class="kpi-value">EXACT MATCH</div>
+          <div id="kpi-bn254-sub" class="kpi-sub">Live 0-gas eth_call parity</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">1-of-8 LSAG Relay Gas</div>
+          <div id="kpi-gas" class="kpi-value">421,629 gas</div>
+          <div id="kpi-gas-sub" class="kpi-sub">~0.02 USD on BSC &middot; 0 wei stranded</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabbar" role="tablist" aria-label="InnocencePool Interactive Workspace">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="context">
+        1. Withdrawal Context &amp; Key Studio
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="asp">
+        2. Interactive ASP Screener
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="attacks">
+        3. Security &amp; Ragequit Invariants
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ledger">
+        4. Live 0xbow &amp; Foundry Ledger
+      </button>
+    </nav>
+
+    <!-- TAB 1: WITHDRAWAL CONTEXT & KEY STUDIO -->
+    <section id="panel-context" class="tab-panel" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>0xbow Withdrawal Context &amp; 256-Bit Note Studio</h2>
+            <p>Computes exact Solidity-parity <code>Withdrawal{processooor, scope, data}</code> context hash in-browser via pure-JS Keccak-256.</p>
+          </div>
+
+          <form id="ctx-form" class="form-stack">
+            <div class="field-row">
+              <div class="field">
+                <label for="select-scope">Fixed-Denomination Pool Scope</label>
+                <select id="select-scope"></select>
+              </div>
+              <div class="field">
+                <label for="input-fee">Relayer Fee (&le; 200 bps)</label>
+                <input id="input-fee" type="number" min="0" max="200" step="5" value="50" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="input-processooor">Authorized <code>processooor</code> (Relayer Address)</label>
+              <input id="input-processooor" type="text" value="0x000000000000000000000000000000000000cafE" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label for="input-recipient">Fresh 0-BNB Stealth Recipient Address</label>
+                <button id="btn-gen-recipient" type="button" class="btn-link">Generate Fresh Recipient</button>
+              </div>
+              <input id="input-recipient" type="text" value="0x000000000000000000000000000000000000bEEF" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label for="input-secret-hex">256-Bit CSPRNG Note Secret Preview (Local Only)</label>
+                <button id="btn-gen-secret" type="button" class="btn-link">Generate 256-bit CSPRNG Secret</button>
+              </div>
+              <input id="input-secret-hex" type="text" value="" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div id="ctx-error" class="alert alert-danger is-hidden" role="alert"></div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn btn-cyan">Compute Withdrawal Context Hash</button>
+              <button id="btn-copy-ctx" type="button" class="btn btn-outline">Copy Context Hash</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Bound 0xbow <code>Withdrawal</code> Context &amp; Relayer Lock</h2>
+            <p>Every LSAG ring challenge hashes this context, preventing relayer frontrunning, fee hikes, or cross-chain replay.</p>
+          </div>
+
+          <div class="kv-stack">
+            <div class="kv-row">
+              <span class="kv-key">withdrawalContextHash (Bit-Exact Solidity Parity)</span>
+              <code id="out-ctx-hash" class="kv-val">-</code>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Atomic Payout Split (Fresh 0-BNB Stealth + Relayer)</span>
+              <code id="out-payout-split" class="kv-val">-</code>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Post-Withdrawal Unlinkability Guarantee</span>
+              <code class="kv-val">True 1-of-8 BN254 LSAG: exact deposit index pi NEVER exposed on-chain</code>
+            </div>
+          </div>
+
+          <div class="code-box spacer-sm">
+            <div class="code-head">
+              <span>0xbow <code>InnocenceEntrypoint.relay()</code> Struct Preview</span>
+              <span class="pill-small">Solc 0.8.24</span>
+            </div>
+            <pre id="out-relay-preview" class="code-pre"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE ASP SCREENER -->
+    <section id="panel-asp" class="tab-panel is-hidden" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Live Association Set Provider (ASP) Deposit Screener</h2>
+            <p>Toggle deposit compliance status to see how <code>aspRoot</code> dynamically excludes illicit actors while preserving unstoppable <code>ragequit()</code>.</p>
+          </div>
+          <div id="asp-deposit-list" class="asp-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Real-Time Anonymity Set &amp; Exclusion Proof Status</h2>
+            <p>Pure-SVG compliance breakdown computed directly from the active ASP ring.</p>
+          </div>
+          <div id="asp-chart-box" class="chart-box" aria-label="ASP Anonymity Set Breakdown Chart"></div>
+          <div id="asp-metrics" class="kv-stack"></div>
+          <div id="asp-note" class="alert alert-success spacer-sm">Loading ASP screener...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SECURITY & RAGEQUIT INVARIANTS -->
+    <section id="panel-attacks" class="tab-panel is-hidden" role="tabpanel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Adversarial Proof-of-Innocence &amp; Ragequit Suite (6 Blocked &middot; 1 Escape Allowed)</h2>
+            <p>Select any attack scenario to inspect exact Solidity custom errors and Foundry tests.</p>
+          </div>
+          <div id="attack-list" class="attack-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Fail-Closed Defense Verification</h2>
+            <p>Verified by 19 offline Foundry tests using native EVM <code>0x06/0x07</code> BN254 precompiles.</p>
+          </div>
+          <div id="attack-detail" class="attack-detail-box"></div>
+          <div class="subcard spacer-sm">
+            <h3>Explicit Trust Boundaries (Honest Disclosure)</h3>
+            <ul id="trust-list" class="clean-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIVE 0xBOW & FOUNDRY LEDGER -->
+    <section id="panel-ledger" class="tab-panel is-hidden" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Live BSC Mainnet (56) 0xbow Registry &amp; Testnet BN254 Precompile Ledger</h2>
+          <p>Hydrated directly from <code>./data/verified_report.json</code> &mdash; zero fabricated tx hashes, $0 gas spent.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Contract / Precompile</th>
+                <th>Chain ID</th>
+                <th>Verified Live Block</th>
+                <th>Address / Target</th>
+                <th>Live Verification Result</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="two-col spacer-top">
+          <div class="subcard">
+            <h3>Foundry Solidity 0.8.24 Gas &amp; Size Benchmarks</h3>
+            <div id="foundry-kv" class="kv-stack"></div>
+          </div>
+          <div class="subcard">
+            <h3>Architecture Audit vs Unscreened Mixer Control</h3>
+            <div id="control-kv" class="kv-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>InnocencePool BNB v1.0.0 &middot; MIT License &middot; HackQuest BNB Privacy (0xbow Privacy Pools Track)</div>
+      <div id="footer-hash" class="mono-inline">Report SHA-256: loading...</div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

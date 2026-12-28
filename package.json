@@ -1,0 +1,26 @@
+{
+  "name": "innocencepool-bnb-0xbow",
+  "version": "1.0.0",
+  "description": "InnocencePool BNB — 0xbow Privacy Pools Architecture with True 1-of-K BN254 LSAG Proof-of-Innocence, ASP Root Screening, processooor Relaying & Non-Custodial Ragequit on BNB Chain",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "cli": "node dist/cli.js",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "generate:vectors": "npm run build && node dist/scripts/exportSolidityVectors.js",
+    "verify:live": "npm run build && node dist/scripts/verifyLive0xbowBsc.js"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
