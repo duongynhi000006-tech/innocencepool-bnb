@@ -3,7 +3,8 @@
 **Non-Custodial 1-of-8 BN254 LSAG Proof-of-Innocence Privacy Pools for BNB Chain — Aligned with 0xbow Privacy Pools Architecture**
 
 > Submitted for **HackQuest BNB Privacy Hackathon — 0xbow Privacy Pools Track ($2,500 USD)**.  
-> Verified timestamp: `28/12/2026 18:45 giờ VN` · **29 / 29 Automated Tests PASS** (`10` TypeScript + `19` Offline Foundry `Solc 0.8.24` in `58.1 ms`) · **0 Mocked Proofs · 0 Fabricated Tx Hashes · $0 Gas / 0 GPU**.
+> **Live Interactive Studio (GitHub Pages)**: [https://duongynhi000006-tech.github.io/innocencepool-bnb/](https://duongynhi000006-tech.github.io/innocencepool-bnb/) · **Demo Video**: [https://youtu.be/h_8E7po8Nr4](https://youtu.be/h_8E7po8Nr4) · **X Launch Post**: [https://x.com/chutuoc18/status/2137529110088045018](https://x.com/chutuoc18/status/2137529110088045018)  
+> Verified timestamp: `2026-12-28 18:45 UTC+7` · **29 / 29 Automated Tests PASS** (`10` TypeScript + `19` Offline Foundry `Solc 0.8.24` in `58.1 ms`) · **0 Mocked Proofs · 0 Fabricated Tx Hashes · $0 Gas / 0 GPU**.
 
 ---
 
@@ -42,6 +43,18 @@ flowchart LR
 | **Cross-Path Nullifier Conservation** | Both private `relay()` LSAG and public `ragequit()` DLEQ consume the exact same deterministic key image `I = sk * H_IMAGE`, making `relay -> ragequit` and `ragequit -> relay` double-spends cryptographically impossible | `test03`, `test04`, `test05` |
 | **0xbow `processooor` & Fee Lock** | `withdrawalContextHash` binds `chainId`, `pool`, `scope`, `processooor`, `recipient`, and `feeBps (<= 200)`, and every LSAG ring challenge `c_i` hashes both `aspRoot` and `withdrawalContextHash` | `test08`, `test09`, `test10`, `test11` |
 | **Strict Solvency & Reentrancy Guard** | Exact invariant `pool.balance == outstandingDeposits * denomination` + custom non-reentrant lock verified via live `vm.etch` malicious receiver | `test17`, `test18` |
+
+### 0xbow Privacy Pools v2 SDK Alignment & Groth16/LeanIMT Upgrade Path
+
+InnocencePool BNB mirrors the **0xbow Privacy Pools v2 SDK** architecture directly across contract interfaces and off-chain note workflows while providing zero-trusted-setup BN254 auditability on Day 1:
+
+| 0xbow Privacy Pools v2 SDK Primitive | InnocencePool BNB v1.0.0 Implementation | Production v2 Scaling Path |
+| :--- | :--- | :--- |
+| **`Entrypoint` & `Withdrawal{processooor, scope, data}`** | Exact matching struct & `relay()` flow in `I0xbowPrivacyPools.sol` / `InnocenceEntrypoint.sol` binding `chainId`, `scope`, `processooor`, `recipient`, and `feeBps <= 200` | Directly composable with live BSC 0xbow `Entrypoint` (`0xca1e0722...`) & `PoolVault` (`0x0Eb42804...`) |
+| **ASP (`updateRoot(aspRoot, ipfsCID)`)** | `ASP_POSTMAN` publishes latest approved `aspRoot` + `ipfsCID`; `isApprovedAspRoot()` strictly rejects superseded/stale roots (`test07`, `test19`) | Drop-in swap from iterated `keccak256` ring root to **0xbow v2 LeanIMT (Poseidon)** ASP Merkle root |
+| **Commitment & Nullifier Notes** | 256-bit CSPRNG spending key `sk`, BN254 public deposit key `pk = sk * G`, and shared deterministic key image nullifier `I = sk * H_IMAGE` (`src/bn254Lsag.ts`) | Drop-in **Poseidon** commitment/nullifier derivation inside **0xbow v2 SDK Notes** format |
+| **Proof Verification (`relay`)** | Native EVM BN254 `0x06 ecAdd` / `0x07 ecMul` 1-of-8 LSAG inside isolated `InnocencePoolVerifier.sol` (zero trusted setup, zero external prover, `<= 421,629 gas`) | Modular verifier interface swaps `InnocencePoolVerifier.sol` to **Groth16 + LeanIMT** for `K >= 1,024` constant-gas sets |
+| **Unstoppable Non-Custodial `ragequit()`** | Original depositor proves `I = sk * H_IMAGE` via BN254 DLEQ directly on `InnocencePrivacyPool.sol` (`<= 188,741 gas`), bypassing ASP or paused `Entrypoint` | Identical non-custodial escape guarantee with shared cross-path nullifier conservation (`test03..test06`) |
 
 ---
 
@@ -139,17 +152,19 @@ forge test --offline -vv
 npm run verify:live
 ```
 
-### Local Strict-CSP Interactive Web App
+### Live Strict-CSP Interactive Web App (GitHub Pages & Local)
+
+Open the live deployment at [https://duongynhi000006-tech.github.io/innocencepool-bnb/](https://duongynhi000006-tech.github.io/innocencepool-bnb/) or serve locally:
 
 ```bash
 npx serve docs
 ```
 
-Open the local URL in any modern browser to inspect all 4 tabs:
-1. **1. Withdrawal Context & Key Studio**: Generates 256-bit CSPRNG deposit secrets and computes the exact Solidity `withdrawalContextHash` in browser pure-JS Keccak-256 (matching `GeneratedVectors.WITHDRAWAL_CTX_HASH` bit-for-bit).
-2. **2. Interactive ASP Screener**: Interactive sanctions screener showing the 8-member approved clean ring (`3.0` bits entropy) vs excluded exploit deposit, with a pure-SVG compliance breakdown chart.
-3. **3. Security & Ragequit Invariants**: Inspects all 7 adversarial & escape-hatch scenarios (excluded relay rejection, forward/reverse cross-path double-spend, recipient frontrun, fee hike, paused-entrypoint `ragequit()` escape, live `vm.etch` reentrancy) plus explicit trust boundaries.
-4. **4. Live 0xbow & Foundry Ledger**: Displays verified BSC Mainnet (`56`) 0xbow proxy checks, BSC Testnet (`97`) BN254 precompile parity, EIP-170 contract sizes, and real Foundry gas metrics.
+Inspect all 4 interactive tabs directly in any modern browser:
+1. **Withdrawal Context & Key Studio**: Generates 256-bit CSPRNG deposit secrets and computes the exact Solidity `withdrawalContextHash` in browser pure-JS Keccak-256 (matching `GeneratedVectors.WITHDRAWAL_CTX_HASH` bit-for-bit).
+2. **Interactive ASP Screener**: Interactive sanctions screener showing the 8-member approved clean ring (`3.0` bits entropy) vs excluded exploit deposit, with a pure-SVG compliance breakdown chart.
+3. **Security & Ragequit Invariants**: Inspects all 7 adversarial & escape-hatch scenarios (excluded relay rejection, forward/reverse cross-path double-spend, recipient frontrun, fee hike, paused-entrypoint `ragequit()` escape, live `vm.etch` reentrancy) plus explicit trust boundaries.
+4. **Live 0xbow & Foundry Ledger**: Displays verified BSC Mainnet (`56`) 0xbow proxy checks, BSC Testnet (`97`) BN254 precompile parity, EIP-170 contract sizes, and real Foundry gas metrics.
 
 ---
 
